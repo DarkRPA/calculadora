@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Splits de Loot</title>
+    <!-- Tailwind CSS para los estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #f8fafc; /* Slate 50 */
+        }
+        /* Eliminar flechas de los inputs numéricos */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex justify-center items-start">
+
+    <div class="max-w-4xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Cabecera -->
+        <div class="col-span-1 lg:col-span-12 text-center mb-4">
+            <h1 class="text-3xl md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-emerald-400 inline-block mb-2">
+                <i class="fa-solid fa-sack-dollar mr-2 text-blue-400"></i>Calculadora de Loot
+            </h1>
+            <p class="text-slate-400 text-sm md:text-base">Ajusta los valores para calcular la distribución exacta del split.</p>
+        </div>
+
+        <!-- Columna Izquierda: Controles y Variables -->
+        <div class="col-span-1 lg:col-span-7 space-y-6">
+            
+            <!-- Tarjeta: Valores del Loot -->
+            <div class="bg-slate-800 rounded-2xl p-6 shadow-xl border border-slate-700">
+                <h2 class="text-xl font-semibold mb-5 flex items-center border-b border-slate-700 pb-3">
+                    <i class="fa-solid fa-coins text-yellow-400 mr-3"></i> Valores del Loot
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Valor Estimado de la Tab -->
+                    <div class="space-y-2 col-span-1 md:col-span-1">
+                        <label for="tabValue" class="text-sm font-medium text-slate-300">Valor Estimado de la Tab</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-gem text-slate-500"></i>
+                            </div>
+                            <input type="number" id="tabValue" placeholder="0" min="0" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Precio del Mapa -->
+                    <div class="space-y-2 col-span-1 md:col-span-1">
+                        <label for="mapPrice" class="text-sm font-medium text-slate-300">Precio del Mapa</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-map-location-dot text-slate-500"></i>
+                            </div>
+                            <input type="number" id="mapPrice" placeholder="0" min="0" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-red-400 focus:border-transparent transition-all">
+                        </div>
+                        <p class="text-xs text-slate-500">Coste que se resta del total.</p>
+                    </div>
+
+                    <!-- Descuento de Venta -->
+                    <div class="space-y-2">
+                        <label for="discount" class="text-sm font-medium text-slate-300">Descuento de Venta (%)</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-percent text-slate-500"></i>
+                            </div>
+                            <input type="number" id="discount" placeholder="0" min="0" max="100" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                        </div>
+                        <p class="text-xs text-slate-500">Se aplica sobre el valor de la Tab.</p>
+                    </div>
+
+                    <!-- Bolsas -->
+                    <div class="space-y-2">
+                        <label for="bags" class="text-sm font-medium text-slate-300">Bolsas (Plata Extra)</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-sack-xmark text-slate-500"></i>
+                            </div>
+                            <input type="number" id="bags" placeholder="0" min="0" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tarjeta: Participantes y Roles -->
+            <div class="bg-slate-800 rounded-2xl p-6 shadow-xl border border-slate-700">
+                <h2 class="text-xl font-semibold mb-5 flex items-center border-b border-slate-700 pb-3">
+                    <i class="fa-solid fa-users text-emerald-400 mr-3"></i> Participantes y Roles
+                </h2>
+                
+                <div class="space-y-5">
+                    <!-- Número de Participantes -->
+                    <div class="space-y-2">
+                        <label for="participants" class="text-sm font-medium text-slate-300">Número de Participantes (Total)</label>
+                        <div class="relative w-full md:w-1/2">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fa-solid fa-user-group text-slate-500"></i>
+                            </div>
+                            <input type="number" id="participants" placeholder="0" min="1" class="w-full bg-slate-900 border border-slate-700 text-white rounded-lg pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        <!-- Caller Container -->
+                        <div class="space-y-3">
+                            <!-- Check Caller -->
+                            <label class="flex items-center space-x-3 cursor-pointer bg-slate-900 p-4 rounded-lg border border-slate-700 hover:border-slate-500 transition-colors">
+                                <div class="relative flex items-center">
+                                    <input type="checkbox" id="hasCaller" class="peer sr-only">
+                                    <div class="w-6 h-6 bg-slate-800 border-2 border-slate-600 rounded peer-checked:bg-blue-500 peer-checked:border-blue-500 transition-colors flex items-center justify-center">
+                                        <i class="fa-solid fa-check text-white text-xs opacity-0 peer-checked:opacity-100"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="text-sm font-medium text-white block">Incluir Caller</span>
+                                    <span class="text-xs text-blue-400 font-semibold">+10% de bono</span>
+                                </div>
+                            </label>
+
+                            <!-- Check Caller as Scout (Sub-opción) -->
+                            <div id="callerAsScoutContainer" class="hidden pl-6 transition-all duration-300">
+                                <label class="flex items-center space-x-3 cursor-pointer bg-slate-800/50 p-3 rounded-lg border border-slate-700/80 hover:border-slate-600 transition-colors">
+                                    <div class="relative flex items-center">
+                                        <input type="checkbox" id="callerIsScout" class="peer sr-only">
+                                        <div class="w-5 h-5 bg-slate-800 border-2 border-slate-600 rounded peer-checked:bg-amber-500 peer-checked:border-amber-500 transition-colors flex items-center justify-center">
+                                            <i class="fa-solid fa-check text-white text-[10px] opacity-0 peer-checked:opacity-100"></i>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <span class="text-sm font-medium text-white block">Caller es también Scout</span>
+                                        <span class="text-xs text-amber-400 font-semibold">Bono total: +30%</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Check Scout (Independiente) -->
+                        <div class="h-max">
+                            <label class="flex items-center space-x-3 cursor-pointer bg-slate-900 p-4 rounded-lg border border-slate-700 hover:border-slate-500 transition-colors">
+                                <div class="relative flex items-center">
+                                    <input type="checkbox" id="hasScout" class="peer sr-only">
+                                    <div class="w-6 h-6 bg-slate-800 border-2 border-slate-600 rounded peer-checked:bg-purple-500 peer-checked:border-purple-500 transition-colors flex items-center justify-center">
+                                        <i class="fa-solid fa-check text-white text-xs opacity-0 peer-checked:opacity-100"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <span class="text-sm font-medium text-white block">Incluir Scout (Independiente)</span>
+                                    <span class="text-xs text-purple-400 font-semibold">+20% de bono</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Resultados -->
+        <div class="col-span-1 lg:col-span-5">
+            <div class="bg-gradient-to-b from-slate-800 to-slate-900 rounded-2xl p-6 shadow-2xl border border-slate-700 sticky top-8">
+                <h2 class="text-xl font-semibold mb-6 flex items-center border-b border-slate-700 pb-3">
+                    <i class="fa-solid fa-chart-pie text-blue-400 mr-3"></i> Resumen del Reparto
+                </h2>
+
+                <!-- Total Calculado -->
+                <div class="mb-8 bg-slate-900/50 p-4 rounded-xl border border-slate-700/50">
+                    <p class="text-sm text-slate-400 mb-1">Total a Repartir</p>
+                    <p class="text-3xl font-bold text-white flex items-center break-all mb-3">
+                        <span id="totalPoolDisplay">0</span>
+                    </p>
+                    <div class="flex flex-col text-xs text-slate-400 space-y-1.5 bg-slate-800/50 p-3 rounded-lg border border-slate-700/50">
+                        <div class="flex justify-between">
+                            <span>Tab líquida (- descuento):</span>
+                            <span class="text-slate-300" id="netTabDisplay">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>+ Bolsas de Plata:</span>
+                            <span class="text-slate-300" id="bagsDisplay">0</span>
+                        </div>
+                        <div class="flex justify-between border-t border-slate-700/80 pt-1.5 mt-1">
+                            <span>= Loot Generado:</span>
+                            <span class="text-blue-300 font-medium" id="totalLootValueDisplay">0</span>
+                        </div>
+                        <div class="flex justify-between text-red-400 font-medium mt-1">
+                            <span>- Precio del Mapa:</span>
+                            <span>-<span id="mapPriceDisplay">0</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Desglose por Rol -->
+                <div class="space-y-4">
+                    <p class="text-sm font-medium text-slate-400 mb-2 uppercase tracking-wider">Desglose Individual</p>
+                    
+                    <!-- Jugador Normal -->
+                    <div class="flex items-center justify-between p-3 rounded-lg bg-slate-800 border border-slate-700">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 rounded-full bg-slate-700 flex items-center justify-center mr-3 text-slate-400">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-white">Jugador Normal</p>
+                                <p class="text-xs text-slate-400">Split base (x1)</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-emerald-400 break-all" id="normalShareDisplay">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Caller -->
+                    <div id="callerRow" class="flex items-center justify-between p-3 rounded-lg bg-blue-900/20 border border-blue-900/50 hidden transition-all duration-300">
+                        <div class="flex items-center">
+                            <div id="callerIconContainer" class="w-8 h-8 rounded-full bg-blue-900/50 flex items-center justify-center mr-3 text-blue-400 transition-colors">
+                                <i id="callerIcon" class="fa-solid fa-bullhorn"></i>
+                            </div>
+                            <div>
+                                <p id="callerLabel" class="text-sm font-medium text-blue-100 transition-colors">Caller</p>
+                                <p id="callerDesc" class="text-xs text-blue-300/70 transition-colors">Split + 10% (x1.1)</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-blue-400 break-all transition-colors" id="callerShareDisplay">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Scout -->
+                    <div id="scoutRow" class="flex items-center justify-between p-3 rounded-lg bg-purple-900/20 border border-purple-900/50 hidden transition-all duration-300">
+                        <div class="flex items-center">
+                            <div class="w-8 h-8 rounded-full bg-purple-900/50 flex items-center justify-center mr-3 text-purple-400">
+                                <i class="fa-solid fa-eye"></i>
+                            </div>
+                            <div>
+                                <p class="text-sm font-medium text-purple-100">Scout</p>
+                                <p class="text-xs text-purple-300/70">Split + 20% (x1.2)</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-purple-400 break-all" id="scoutShareDisplay">0</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Utilidad para formatear números con separador de miles
+        const formatNumber = (num) => {
+            return new Intl.NumberFormat('es-ES', { 
+                maximumFractionDigits: 0 
+            }).format(num);
+        };
+
+        // Función principal de cálculo
+        const calculateSplit = () => {
+            // 1. Obtener valores de los inputs
+            let tabValue = parseFloat(document.getElementById('tabValue').value) || 0;
+            let mapPrice = parseFloat(document.getElementById('mapPrice').value) || 0;
+            let discount = parseFloat(document.getElementById('discount').value) || 0;
+            let bags = parseFloat(document.getElementById('bags').value) || 0;
+            let participants = parseInt(document.getElementById('participants').value) || 0;
+            
+            let hasCaller = document.getElementById('hasCaller').checked;
+            let hasScout = document.getElementById('hasScout').checked;
+            let callerIsScout = document.getElementById('callerIsScout').checked;
+
+            // Restricciones básicas
+            if (tabValue < 0) tabValue = 0;
+            if (mapPrice < 0) mapPrice = 0;
+            if (discount < 0) discount = 0;
+            if (discount > 100) discount = 100;
+            if (bags < 0) bags = 0;
+
+            // Manejar visibilidad del sub-check del caller
+            const callerAsScoutContainer = document.getElementById('callerAsScoutContainer');
+            if (hasCaller) {
+                callerAsScoutContainer.classList.remove('hidden');
+            } else {
+                callerAsScoutContainer.classList.add('hidden');
+                document.getElementById('callerIsScout').checked = false; // Resetear si se desmarca caller
+                callerIsScout = false;
+            }
+
+            // Si el caller es scout, no debería haber un scout independiente (opcional, pero lógico)
+            const scoutCheckbox = document.getElementById('hasScout');
+            if (callerIsScout) {
+                scoutCheckbox.checked = false;
+                scoutCheckbox.disabled = true;
+                hasScout = false;
+            } else {
+                scoutCheckbox.disabled = false;
+            }
+
+
+            // 2. Calcular Totales Monetarios
+            // Cálculo sobre el valor de la tab - porcentaje de venta + bolsas
+            let discountAmount = tabValue * (discount / 100);
+            let netTab = tabValue - discountAmount;
+            let totalLootValue = netTab + bags;
+            
+            // El precio del mapa se desquita del total generado
+            let totalPool = totalLootValue - mapPrice;
+
+            // Si el coste del mapa supera las ganancias
+            if (totalPool < 0) totalPool = 0;
+
+            // Actualizar interfaz con totales antes del desglose
+            document.getElementById('netTabDisplay').innerText = formatNumber(netTab);
+            document.getElementById('bagsDisplay').innerText = formatNumber(bags);
+            document.getElementById('totalLootValueDisplay').innerText = formatNumber(totalLootValue);
+            document.getElementById('mapPriceDisplay').innerText = formatNumber(mapPrice);
+            document.getElementById('totalPoolDisplay').innerText = formatNumber(totalPool);
+
+            // Manejar la visibilidad de las filas
+            const callerRow = document.getElementById('callerRow');
+            const scoutRow = document.getElementById('scoutRow');
+            
+            const callerIconContainer = document.getElementById('callerIconContainer');
+            const callerIcon = document.getElementById('callerIcon');
+            const callerLabel = document.getElementById('callerLabel');
+            const callerDesc = document.getElementById('callerDesc');
+            const callerShareDisplayEl = document.getElementById('callerShareDisplay');
+
+            if (hasCaller) {
+                callerRow.classList.remove('hidden');
+                
+                // Actualizar estilo del caller si también es scout
+                if (callerIsScout) {
+                    callerRow.className = "flex items-center justify-between p-3 rounded-lg bg-amber-900/20 border border-amber-900/50 transition-all duration-300";
+                    callerIconContainer.className = "w-8 h-8 rounded-full bg-amber-900/50 flex items-center justify-center mr-3 text-amber-400 transition-colors";
+                    callerIcon.className = "fa-solid fa-user-ninja"; // Icono diferente
+                    callerLabel.className = "text-sm font-medium text-amber-100 transition-colors";
+                    callerLabel.innerText = "Caller + Scout";
+                    callerDesc.className = "text-xs text-amber-300/70 transition-colors";
+                    callerDesc.innerText = "Split + 30% (x1.3)";
+                    callerShareDisplayEl.className = "font-bold text-amber-400 break-all transition-colors";
+                } else {
+                    callerRow.className = "flex items-center justify-between p-3 rounded-lg bg-blue-900/20 border border-blue-900/50 transition-all duration-300";
+                    callerIconContainer.className = "w-8 h-8 rounded-full bg-blue-900/50 flex items-center justify-center mr-3 text-blue-400 transition-colors";
+                    callerIcon.className = "fa-solid fa-bullhorn";
+                    callerLabel.className = "text-sm font-medium text-blue-100 transition-colors";
+                    callerLabel.innerText = "Caller";
+                    callerDesc.className = "text-xs text-blue-300/70 transition-colors";
+                    callerDesc.innerText = "Split + 10% (x1.1)";
+                    callerShareDisplayEl.className = "font-bold text-blue-400 break-all transition-colors";
+                }
+
+            } else {
+                callerRow.classList.add('hidden');
+            }
+
+            if (hasScout && !callerIsScout) {
+                scoutRow.classList.remove('hidden');
+            } else {
+                scoutRow.classList.add('hidden');
+            }
+
+            // 3. Lógica de reparto con sistema de "Shares" (Partes)
+            // Si no hay suficientes participantes válidos, mostramos 0
+            if (participants <= 0 || totalPool <= 0) {
+                document.getElementById('normalShareDisplay').innerText = "0";
+                document.getElementById('callerShareDisplay').innerText = "0";
+                document.getElementById('scoutShareDisplay').innerText = "0";
+                return;
+            }
+
+            /*
+              El reparto se hace mediante "pesos" o "partes".
+              - Jugador Normal = 1.0 partes
+              - Caller = 1.1 partes
+              - Scout = 1.2 partes
+              - Caller+Scout = 1.3 partes
+              Total de partes = (Nº total de participantes) + bonos extras
+            */
+            let extraShares = 0;
+            
+            if (hasCaller && callerIsScout) {
+                extraShares += 0.3; // Caller + Scout es 1 persona, gana 0.3 partes más
+            } else if (hasCaller && !callerIsScout) {
+                extraShares += 0.1; // Solo caller
+            }
+
+            if (hasScout && !callerIsScout) {
+                extraShares += 0.2;  // Solo scout independiente
+            }
+
+            let totalShares = participants + extraShares;
+            
+            // Valor de 1 parte (lo que se lleva un jugador normal)
+            let baseShare = totalPool / totalShares;
+            
+            // Partes especiales
+            let callerShareValue = 0;
+            if (hasCaller) {
+                callerShareValue = callerIsScout ? (baseShare * 1.3) : (baseShare * 1.1);
+            }
+            
+            let scoutShareValue = (hasScout && !callerIsScout) ? (baseShare * 1.2) : 0;
+
+            // 4. Actualizar Resultados en la UI
+            document.getElementById('normalShareDisplay').innerText = formatNumber(baseShare);
+            
+            if (hasCaller) {
+                document.getElementById('callerShareDisplay').innerText = formatNumber(callerShareValue);
+            }
+            if (hasScout) {
+                document.getElementById('scoutShareDisplay').innerText = formatNumber(scoutShareValue);
+            }
+        };
+
+        // Agregar Event Listeners a todos los inputs
+        const inputs = ['tabValue', 'mapPrice', 'discount', 'bags', 'participants', 'hasCaller', 'hasScout', 'callerIsScout'];
+        inputs.forEach(id => {
+            const el = document.getElementById(id);
+            if (el.type === 'checkbox') {
+                el.addEventListener('change', calculateSplit);
+            } else {
+                el.addEventListener('input', calculateSplit);
+            }
+        });
+
+        // Cálculo inicial para establecer estado base
+        calculateSplit();
+    </script>
+</body>
+</html>
